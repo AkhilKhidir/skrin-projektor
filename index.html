@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skrin Utama Projektor</title>
+<style>
+:root{
+--gold:#e9c46a; --gold2:#f4d58d; --ink:#f7f3ea; --mute:rgba(247,243,234,.66);
+--glass:rgba(10,18,28,.55); --glass2:rgba(255,255,255,.08); --line:rgba(255,255,255,.14);
+--focus:#e9c46a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#05080c;color:var(--ink);
+font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif}
+#bg{position:fixed;inset:0;background-size:cover;background-position:center;transform:scale(1.02);transition:opacity .6s}
+#shade{position:fixed;inset:0;background:
+linear-gradient(90deg,rgba(4,8,14,.88) 0%,rgba(4,8,14,.55) 38%,rgba(4,8,14,.25) 62%,rgba(4,8,14,.7) 100%),
+linear-gradient(0deg,rgba(4,8,14,.9) 0%,rgba(4,8,14,0) 45%)}
+.app{position:relative;height:100vh;display:grid;grid-template-columns:29vw 1fr;grid-template-rows:auto 1fr auto;gap:1.6vh 2vw;padding:3.2vh 2.6vw}
+/* ---------- kiri: jam + solat ---------- */
+.left{grid-row:1 / 4;display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+.clock{font-size:9.2vh;font-weight:300;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.clock small{font-size:3.2vh;color:var(--mute);margin-left:.4vw;font-weight:400}
+.dates{font-size:2.3vh;color:var(--mute);line-height:1.5}
+.dates b{color:var(--gold2);font-weight:500}
+.next{background:linear-gradient(135deg,rgba(233,196,106,.22),rgba(233,196,106,.06));border:1px solid rgba(233,196,106,.45);
+border-radius:2vh;padding:1.8vh 1.4vw}
+.next .lbl{font-size:1.9vh;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2)}
+.next .nm{font-size:4.2vh;font-weight:600;margin-top:.4vh}
+.next .cd{font-size:6.2vh;font-weight:300;font-variant-numeric:tabular-nums;line-height:1.1}
+.times{display:flex;flex-direction:column;gap:.7vh;background:var(--glass);border:1px solid var(--line);border-radius:2vh;padding:1.2vh .9vw;backdrop-filter:blur(6px)}
+.t{display:flex;justify-content:space-between;align-items:center;padding:.9vh .8vw;border-radius:1.2vh;font-size:2.7vh}
+.t span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
+.t.sub{color:var(--mute);font-size:2.2vh}
+.t.now{background:rgba(233,196,106,.18);color:var(--gold2)}
+.t.nx{outline:2px solid rgba(233,196,106,.7)}
+.src{font-size:1.6vh;color:var(--mute)}
+/* ---------- kanan ---------- */
+.top{display:flex;justify-content:flex-end;gap:.8vw;align-items:center}
+.pill{font-size:1.9vh;color:var(--mute);padding:.7vh 1vw;border-radius:99px;border:1px solid var(--line);background:var(--glass)}
+.right{display:flex;flex-direction:column;justify-content:flex-end;gap:2.2vh;min-height:0}
+h2{font-size:2.1vh;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);font-weight:600;margin-bottom:1vh}
+.row{display:flex;gap:.8vw} .bar{display:flex;gap:1.4vw;align-items:flex-end} .grp .row .tile{width:8.6vw} h2{font-size:1.7vh!important;margin-bottom:.8vh!important}
+.r6{grid-template-columns:repeat(6,1fr)} .r5{grid-template-columns:repeat(5,1fr)}
+.tile{appearance:none;border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:1.8vh;
+padding:1.6vh .6vw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8vh;
+font-size:2.1vh;font-family:inherit;cursor:pointer;text-decoration:none;min-height:14vh;backdrop-filter:blur(6px);
+transition:transform .15s,background .15s,border-color .15s;outline:none}
+.tile .ic{width:5.6vh;height:5.6vh;border-radius:1.4vh;display:grid;place-items:center;font-weight:800;font-size:2.4vh;color:#fff}
+.tile small{display:block;color:var(--mute);font-size:1.45vh;line-height:1.25;margin-top:.3vh;text-align:center}
+.tile:focus,.tile:hover{transform:scale(1.06);background:rgba(233,196,106,.2);border-color:var(--focus);box-shadow:0 0 0 .4vh rgba(233,196,106,.5)}
+.foot{grid-column:2;display:flex;justify-content:space-between;align-items:center;font-size:1.7vh;color:var(--mute)}
+.foot button{font-size:1.7vh}
+#azan{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:radial-gradient(circle at center,rgba(20,40,30,.92),rgba(3,6,8,.97));z-index:20}
+#azan.on{display:grid}
+#azan .a1{font-size:4vh;letter-spacing:.3em;color:var(--gold2)}
+#azan .a2{font-size:15vh;font-weight:600;margin:1vh 0}
+#azan .a3{font-size:3vh;color:var(--mute)}
+#azan .ar{font-size:7vh;color:var(--gold);margin-bottom:2vh;font-family:"Amiri","Noto Naskh Arabic",serif}
+#setp{position:fixed;inset:auto 2.6vw 9vh auto;width:34vw;background:rgba(8,14,22,.96);border:1px solid var(--line);border-radius:2vh;padding:2.2vh 1.6vw;display:none;z-index:15;font-size:2vh}
+#setp.on{display:block}
+#setp label{display:block;margin:1.2vh 0 .6vh;color:var(--mute)}
+#setp select,#setp input{width:100%;font-size:2vh;padding:.8vh;border-radius:1vh;border:1px solid var(--line);background:#111a25;color:var(--ink)}
+#setp .btns{display:flex;gap:.8vw;margin-top:1.6vh}
+.sbtn{flex:1;padding:1.1vh;border-radius:1.2vh;border:1px solid var(--line);background:#1a2635;color:var(--ink);font-size:2vh;font-family:inherit;outline:none}
+.sbtn:focus{border-color:var(--focus);box-shadow:0 0 0 .4vh rgba(233,196,106,.5)}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="shade"></div>
+<div class="app">
+<section class="left">
+<div class="clock" id="clock">--:--<small id="sec">--</small></div>
+<div class="dates"><div id="dateM">—</div><b id="dateH">—</b></div>
+<div class="next">
+<div class="lbl">Waktu seterusnya</div>
+<div class="nm" id="nxName">—</div>
+<div class="cd" id="nxCd">--:--:--</div>
+</div>
+<div class="times" id="times"></div>
+<div class="src" id="src">Memuatkan waktu solat…</div>
+</section>
+<div class="top">
+<span class="pill" id="zoneLbl">Zon PRK02 · Ipoh</span>
+<span class="pill" id="net">●</span>
+</div>
+<section class="right">
+<div class="bar">
+<div class="grp"><h2>Siaran TV Percuma</h2><div class="row" id="tvRow"></div></div>
+<div class="grp grow"><h2>Aplikasi</h2><div class="row" id="appRow"></div></div>
+</div>
+</section>
+<div class="foot">
+<span>Anak panah remote untuk pilih · OK untuk buka</span>
+<span>
+<button class="tile" id="btnFull" style="display:inline-flex;min-height:auto;padding:.8vh 1.2vw;flex-direction:row">⛶ Skrin penuh</button>
+<button class="tile" id="btnSet" style="display:inline-flex;min-height:auto;padding:.8vh 1.2vw;flex-direction:row">⚙ Tetapan</button>
+</span>
+</div>
+</div>
+<div id="setp">
+<b style="font-size:2.4vh">Tetapan</b>
+<label for="zone">Zon waktu solat (JAKIM)</label>
+<select id="zone"></select>
+<label for="pic">Tukar gambar latar (dari projektor / USB)</label>
+<input type="file" id="pic" accept="image/*">
+<div class="btns">
+<button class="sbtn" id="bgReset">Latar asal</button>
+<button class="sbtn" id="setClose">Tutup</button>
+</div>
+</div>
+<div id="azan">
+<div>
+<div class="ar">اللّٰهُ أَكْبَر</div>
+<div class="a1">TELAH MASUK WAKTU</div>
+<div class="a2" id="azName">—</div>
+<div class="a3" id="azTime">—</div>
+</div>
+</div>
+<script>
+const DEFAULT_BG = "";
+const ZONES = {
+"PRK01":["Tapah, Slim River, Tanjung Malim",3.98,101.26],
+"PRK02":["Ipoh, Kuala Kangsar, Batu Gajah, Kampar",4.5975,101.0901],
+"PRK03":["Lenggong, Pengkalan Hulu, Grik",5.12,100.98],
+"PRK04":["Temengor, Belum",5.40,101.30],
+"PRK05":["Teluk Intan, Lumut, Sitiawan, Bagan Datuk",4.02,100.95],
+"PRK06":["Selama, Taiping, Bagan Serai, Parit Buntar",4.85,100.74],
+"PRK07":["Bukit Larut",4.86,100.80],
+"WLY01":["Kuala Lumpur, Putrajaya",3.139,101.6869],
+"SGR01":["Gombak, Petaling, Sepang, Hulu Langat, Shah Alam",3.07,101.52],
+"PNG01":["Pulau Pinang",5.4141,100.3288],
+"KDH01":["Kota Setar, Kubang Pasu, Pokok Sena",6.12,100.37],
+"JHR02":["Johor Bahru, Kota Tinggi, Mersing, Kulai",1.4927,103.7414],
+"KTN01":["Kota Bharu, Bachok, Pasir Mas, Tumpat",6.1254,102.2381],
+"TRG01":["Kuala Terengganu, Marang, Kuala Nerus",5.3296,103.137],
+"PHG02":["Kuantan, Pekan, Muadzam Shah",3.8077,103.326],
+"MLK01":["Melaka",2.1896,102.2501],
+"NGS02":["Seremban, Port Dickson, Nilai",2.7297,101.9381]
+};
+const RTM_HOME="https://rtmklik.rtm.gov.my/";
+const TV = [
+{n:"RTMKlik",i:"RTM",s:"TV1 · TV2 · Okey<br>Berita · Sukan · TV6",c:"#003f88",u:RTM_HOME},
+{n:"Xtra",i:"TV3",s:"TV3 · TV9<br>8TV · NTV7",c:"#e63946",u:"https://www.xtra.com.my/live-tv/"}
+];
+function intent(pkg, fallback, data){
+const host = data || "";
+return "intent://"+host+"#Intent;"+(data?"scheme=https;":"")+"package="+pkg+";S.browser_fallback_url="+encodeURIComponent(fallback)+";end";
+}
+const APPS = [
+{n:"YouTube",c:"#ff0000",i:"▶",u:intent("com.google.android.youtube.tv","https://www.youtube.com/tv")},
+{n:"Netflix",c:"#b20710",i:"N",u:intent("com.netflix.ninja","https://www.netflix.com/")},
+{n:"Waktu+",s:"Paparan masjid",c:"#264653",i:"🕌",u:"https://www.waktuplus.xyz/display"},
+{n:"Play Store",c:"#34a853",i:"▷",u:intent("com.android.vending","https://play.google.com/store")},
+{n:"Chrome",c:"#4285f4",i:"◎",u:"https://www.google.com/"}
+];
+function tile(x, isTV){
+const a=document.createElement("a");
+a.className="tile"; a.href=x.u; a.tabIndex=0;
+a.innerHTML=`<div class="ic" style="background:${x.c}">${x.i}</div><div>${x.n}</div>${x.s?`<small>${x.s}</small>`:""}`;
+return a;
+}
+TV.forEach(x=>document.getElementById("tvRow").appendChild(tile(x,true)));
+APPS.forEach(x=>document.getElementById("appRow").appendChild(tile(x,false)));
+const LS={get:(k)=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:(k)=>{try{localStorage.removeItem(k)}catch(e){}}};
+function applyBg(){const u=LS.get("bg");document.getElementById("bg").style.backgroundImage=u?`url("${u}")`:"radial-gradient(ellipse at 75% 20%,#2a4a8a 0%,#10204a 35%,#070c1c 70%)"}
+applyBg();
+document.getElementById("pic").addEventListener("change",e=>{
+const f=e.target.files[0]; if(!f) return;
+const img=new Image(), r=new FileReader();
+r.onload=()=>{img.onload=()=>{
+const cv=document.createElement("canvas"), W=1920,H=1080, s=Math.max(W/img.width,H/img.height);
+cv.width=W;cv.height=H; const g=cv.getContext("2d");
+g.drawImage(img,(W-img.width*s)/2,(H-img.height*s)/2,img.width*s,img.height*s);
+LS.set("bg",cv.toDataURL("image/jpeg",.8)); applyBg();
+}; img.src=r.result};
+r.readAsDataURL(f);
+});
+document.getElementById("bgReset").onclick=()=>{LS.del("bg");applyBg()};
+const zSel=document.getElementById("zone");
+Object.entries(ZONES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=k+" — "+v[0];zSel.appendChild(o)});
+let ZONE=LS.get("zone")||"PRK02"; zSel.value=ZONE;
+zSel.onchange=()=>{ZONE=zSel.value;LS.set("zone",ZONE);LS.del("pt");loadTimes()};
+const setp=document.getElementById("setp");
+document.getElementById("btnSet").onclick=()=>{setp.classList.toggle("on"); if(setp.classList.contains("on")) zSel.focus()};
+document.getElementById("setClose").onclick=()=>{setp.classList.remove("on");document.getElementById("btnSet").focus()};
+document.getElementById("btnFull").onclick=()=>{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)};
+function calcTimes(date, lat, lng){
+const rad=Math.PI/180, deg=180/Math.PI;
+const d0=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5+2440587.5-2451545.0;
+const g=(357.529+0.98560028*d0)%360, q=(280.459+0.98564736*d0)%360;
+const L=(q+1.915*Math.sin(g*rad)+0.020*Math.sin(2*g*rad))%360;
+const e=23.439-0.00000036*d0;
+const RA=Math.atan2(Math.cos(e*rad)*Math.sin(L*rad),Math.cos(L*rad))*deg/15;
+const decl=Math.asin(Math.sin(e*rad)*Math.sin(L*rad));
+let EqT=q/15-((RA%24)+24)%24; EqT=((EqT+12)%24+24)%24-12;
+const tz=8, noon=12+tz-lng/15-EqT;
+const ha=(angle)=>Math.acos((-Math.sin(angle*rad)-Math.sin(lat*rad)*Math.sin(decl))/(Math.cos(lat*rad)*Math.cos(decl)))*deg/15;
+const asrAng=-Math.atan(1/(1+Math.tan(Math.abs(lat*rad-decl))))*deg;
+const h={
+fajr:noon-ha(18), syuruk:noon-ha(0.833), dhuhr:noon, asr:noon+ha(asrAng),
+maghrib:noon+ha(0.833), isha:noon+ha(18)
+};
+const adj={fajr:2,syuruk:-2,dhuhr:3,asr:2,maghrib:2,isha:2};
+const base=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
+const out={};
+for(const k in h){out[k]=Math.round((base+(h[k]+adj[k]/60)*3600e3)/60e3)*60}
+out.imsak=out.fajr-600;
+return out;
+}
+let MONTH=null, SOURCE="anggaran";
+async function loadTimes(){
+const now=new Date(), key=ZONE+"-"+now.getFullYear()+"-"+(now.getMonth()+1);
+const cached=LS.get("pt");
+if(cached){try{const c=JSON.parse(cached); if(c.key===key){MONTH=c.data;SOURCE="JAKIM (simpanan)";render();}}catch(e){}}
+try{
+const r=await fetch("https://api.waktusolat.app/v2/solat/"+ZONE,{cache:"no-store"});
+if(!r.ok) throw 0;
+const j=await r.json();
+if(j && j.prayers && j.month_number===now.getMonth()+1){
+MONTH=j.prayers; SOURCE="JAKIM · waktusolat.app";
+LS.set("pt",JSON.stringify({key,data:MONTH}));
+}
+}catch(e){ if(!MONTH) SOURCE="anggaran (tiada internet)"; }
+render();
+}
+function dayTimes(date){
+if(MONTH && date.getMonth()===new Date().getMonth()){
+const p=MONTH.find(x=>x.day===date.getDate());
+if(p) return {imsak:p.imsak,fajr:p.fajr,syuruk:p.syuruk,dhuhr:p.dhuhr,asr:p.asr,maghrib:p.maghrib,isha:p.isha,hijri:p.hijri,api:true};
+}
+const z=ZONES[ZONE]||ZONES.PRK02;
+return calcTimes(date,z[1],z[2]);
+}
+const NAMES=[["imsak","Imsak",1],["fajr","Subuh"],["syuruk","Syuruk",1],["dhuhr","Zohor"],["asr","Asar"],["maghrib","Maghrib"],["isha","Isyak"]];
+const pad=n=>String(n).padStart(2,"0");
+const hm=ts=>{const d=new Date(ts*1000);let h=d.getHours(),ap=h>=12?"ptg":"pg";if(h>=19||h<5)ap=h>=19?"mlm":"pg";const h12=((h+11)%12)+1;return pad(h12)+":"+pad(d.getMinutes())+" "+ap};
+const HARI=["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
+const BULAN=["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+const HBULAN=["Muharram","Safar","Rabiulawal","Rabiulakhir","Jamadilawal","Jamadilakhir","Rejab","Syaaban","Ramadan","Syawal","Zulkaedah","Zulhijjah"];
+function hijriStr(t,now){
+if(t.hijri){const [y,m,d]=t.hijri.split("-").map(Number);return d+" "+HBULAN[m-1]+" "+y+"H"}
+try{return new Intl.DateTimeFormat("ms-MY-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(now)}catch(e){return ""}
+}
+let lastAzan=null;
+function render(){
+const now=new Date(), nowS=now.getTime()/1000;
+const t=dayTimes(now), tm=dayTimes(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+document.getElementById("clock").firstChild.nodeValue=pad(now.getHours())+":"+pad(now.getMinutes());
+document.getElementById("sec").textContent=pad(now.getSeconds());
+document.getElementById("dateM").textContent=HARI[now.getDay()]+", "+now.getDate()+" "+BULAN[now.getMonth()]+" "+now.getFullYear();
+document.getElementById("dateH").textContent=hijriStr(t,now);
+document.getElementById("zoneLbl").textContent="Zon "+ZONE+" · "+(ZONES[ZONE]||["?"])[0].split(",")[0];
+document.getElementById("src").textContent="Sumber: "+SOURCE;
+const fard=["fajr","dhuhr","asr","maghrib","isha"];
+let nx=null, cur=null;
+for(const k of fard){ if(t[k]>nowS){nx={k,ts:t[k]};break} cur=k; }
+if(!nx){nx={k:"fajr",ts:tm.fajr}}
+if(!cur && nowS<t.fajr) cur="isha";
+const box=document.getElementById("times"); box.innerHTML="";
+NAMES.forEach(([k,label,sub])=>{
+const d=document.createElement("div");
+d.className="t"+(sub?" sub":"")+(k===cur?" now":"")+(nx && k===nx.k && nx.ts===t[k]?" nx":"");
+d.innerHTML=`<span>${label}</span><span>${hm(t[k])}</span>`;
+box.appendChild(d);
+});
+const NM={fajr:"Subuh",dhuhr:now.getDay()===5?"Jumaat":"Zohor",asr:"Asar",maghrib:"Maghrib",isha:"Isyak"};
+document.getElementById("nxName").textContent=NM[nx.k];
+let s=Math.max(0,Math.round(nx.ts-nowS));
+document.getElementById("nxCd").textContent="- "+pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60);
+let az=null;
+for(const k of fard){ if(nowS>=t[k] && nowS<t[k]+180) az=k; }
+const el=document.getElementById("azan");
+if(az){ document.getElementById("azName").textContent=NM[az]; document.getElementById("azTime").textContent=hm(t[az])+" · Zon "+ZONE; el.classList.add("on"); }
+else el.classList.remove("on");
+document.getElementById("net").textContent=navigator.onLine?"● Dalam talian":"○ Luar talian";
+document.getElementById("net").style.color=navigator.onLine?"#8bd3a0":"#f4a261";
+if(MONTH && t.api===undefined && navigator.onLine && now.getSeconds()===0) loadTimes();
+}
+function focusables(){return [...document.querySelectorAll(setp.classList.contains("on")?"#setp select,#setp input,#setp button":".tile")].filter(e=>e.offsetParent!==null)}
+document.addEventListener("keydown",e=>{
+const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+if(e.key==="Escape"||e.key==="Backspace"&&document.activeElement.tagName!=="INPUT"){ if(setp.classList.contains("on")){setp.classList.remove("on");e.preventDefault()} return; }
+if(!dirs[e.key]) return;
+if(document.activeElement.tagName==="SELECT" && (e.key==="ArrowUp"||e.key==="ArrowDown")) return;
+const list=focusables(); if(!list.length) return;
+const a=document.activeElement;
+if(!list.includes(a)){list[0].focus();e.preventDefault();return}
+const [dx,dy]=dirs[e.key], r=a.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+let best=null,bd=1e9;
+for(const b of list){ if(b===a) continue;
+const q=b.getBoundingClientRect(), bx=q.left+q.width/2, by=q.top+q.height/2, vx=bx-cx, vy=by-cy;
+if(dx && Math.sign(vx)!==dx || dy && Math.sign(vy)!==dy) continue;
+if(dx && Math.abs(vx)<4 || dy && Math.abs(vy)<4) continue;
+const dist=(dx?Math.abs(vx):Math.abs(vy))+ (dx?Math.abs(vy):Math.abs(vx))*2.2;
+if(dist<bd){bd=dist;best=b}
+}
+if(best){best.focus();e.preventDefault()}
+});
+loadTimes();
+render();
+setInterval(render,1000);
+setInterval(loadTimes,6*3600e3);
+window.addEventListener("load",()=>{const f=document.querySelector("#tvRow .tile"); f&&f.focus()});
+</script>
+</body>
+</html>
